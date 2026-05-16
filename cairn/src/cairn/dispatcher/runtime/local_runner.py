@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 import os
 import signal
+import shutil
 import subprocess
 import threading
 import time
@@ -51,21 +52,50 @@ class LocalManagedProcess:
 
     def start(self) -> None:
         merged_env = {**os.environ, **self.env}
-        self._proc = subprocess.Popen(
-            self.command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            stdin=subprocess.DEVNULL,  # prevent interactive CLI tools from reading stdin
-            env=merged_env,
-            cwd=self.workdir,
-            text=True,
-            start_new_session=True,  # put in its own process group for clean kill
-        )
+        command = _resolve_command(self.command, merged_env)
+        if command is None:
+            self._returncode = 127
+            self._stderr.append(_missing_command_message(self.command[0]))
+            self._done.set()
+            return
+
+        popen_kwargs = {}
+        if os.name == "nt":
+            popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        else:
+            # Put the process in its own process group for clean kill.
+            popen_kwargs["start_new_session"] = True
+
+        try:
+            self._proc = subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                stdin=subprocess.DEVNULL,  # prevent interactive CLI tools from reading stdin
+                env=merged_env,
+                cwd=self.workdir,
+                text=True,
+                **popen_kwargs,
+            )
+        except FileNotFoundError:
+            self._returncode = 127
+            self._stderr.append(_missing_command_message(self.command[0]))
+            self._done.set()
+            return
         self._reader = threading.Thread(target=self._read_streams, daemon=True)
         self._reader.start()
 
     def communicate(self, timeout: float | None) -> ProcessResult:
-        assert self._reader is not None
+        if self._reader is None:
+            self._done.wait(timeout=0)
+            return ProcessResult(
+                returncode=self._returncode if self._returncode is not None else 1,
+                stdout="".join(self._stdout),
+                stderr="".join(self._stderr),
+                timed_out=self._timed_out,
+                cancelled=self._cancel_reason is not None,
+                cancel_reason=self._cancel_reason,
+            )
         # Use the stricter of the two timeouts
         effective_timeout = timeout
         if self._timeout_seconds is not None:
@@ -91,6 +121,12 @@ class LocalManagedProcess:
     def kill(self) -> None:
         proc = self._proc
         if proc is None:
+            return
+        if os.name == "nt":
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
             return
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
@@ -122,6 +158,26 @@ class LocalManagedProcess:
     def _read_pipe(pipe, buf: list[str]) -> None:
         for line in pipe:
             buf.append(line)
+
+
+def _resolve_command(command: list[str], env: dict[str, str]) -> list[str] | None:
+    if not command:
+        return command
+    executable = command[0]
+    if os.path.dirname(executable):
+        return command
+
+    resolved = shutil.which(executable, path=env.get("PATH"))
+    if resolved is None:
+        return None
+    return [resolved, *command[1:]]
+
+
+def _missing_command_message(executable: str) -> str:
+    return (
+        f"executable not found: {executable!r}. "
+        "Install the worker CLI and make sure it is on PATH for the dispatcher process."
+    )
 
 
 @dataclass(slots=True)
