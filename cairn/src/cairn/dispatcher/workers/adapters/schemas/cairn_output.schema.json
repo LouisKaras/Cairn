@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cairn worker output",
+  "description": "Final response shape accepted by Cairn dispatcher worker tasks.",
+  "type": "object",
+  "required": ["accepted", "reason", "data"],
+  "properties": {
+    "accepted": { "type": "boolean", "const": true },
+    "reason": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["fact", "complete", "description", "intents", "intent"],
+      "properties": {
+        "fact": {
+          "type": ["object", "null"],
+          "required": ["description"],
+          "properties": {
+            "description": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "complete": {
+          "type": ["object", "null"],
+          "required": ["from", "description"],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "description": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "description": { "type": ["string", "null"] },
+        "intents": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["from", "description"],
+            "properties": {
+              "from": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "description": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "intent": {
+          "type": ["object", "null"],
+          "required": ["from", "description"],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "description": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

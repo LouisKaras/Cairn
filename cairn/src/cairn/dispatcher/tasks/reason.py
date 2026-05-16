@@ -127,7 +127,7 @@ def run_reason_task(
         )
 
         session = driver.prepare_session()
-        command = driver.build_execute(worker, prompt, session)
+        command = driver.build_execute(worker, prompt, session, phase="reason")
         execute_started = time.perf_counter()
         result = run_worker_process(
             container_manager,

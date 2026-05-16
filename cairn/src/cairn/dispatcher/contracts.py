@@ -142,7 +142,7 @@ def validate_bootstrap_conclude_payload(payload: dict[str, Any]) -> tuple[str, s
         data = payload
     if not isinstance(data, dict):
         raise ValueError("accepted must be true or false")
-    extra_keys = set(data) - {"fact", "complete"}
+    extra_keys = {key for key, value in data.items() if value is not None} - {"fact", "complete"}
     if extra_keys:
         raise ValueError("unexpected keys in conclude payload")
     fact = data.get("fact")

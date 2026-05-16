@@ -17,6 +17,8 @@ Normal return example:
 ```
 
 ## Rules
+- The Origin, Goal, Hints, and Current Working Directory in this prompt are the complete task context. Do not ask the user for more task details and do not output clarification questions. If no objective result was confirmed, still return valid JSON and describe only the confirmed context in `fact.description`.
+- If Current Working Directory says it is not configured and Origin contains a local absolute file path, treat that file's parent directory as the default read/write target directory. Relative output filenames such as `hello.html` should be written there.
 - Stop immediately and produce the JSON now. Do not continue the task.
 - Do not run any more commands, make any more tool calls, inspect anything else, wait for any unfinished command, or try to obtain any additional information.
 - Base your answer only on information that has already been confirmed before this conclude prompt. If something has not already been confirmed, do not wait for it and do not include it.

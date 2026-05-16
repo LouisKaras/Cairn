@@ -15,6 +15,8 @@ Only return the following after you have confirmed that Goal has been satisfied:
 ```
 
 # Rules
+- The Origin, Goal, Hints, and Current Working Directory in this prompt are the complete task context. Do not ask the user for more task details and do not output clarification questions; if some detail is missing, make the most reasonable engineering assumption from the provided context and continue.
+- If Current Working Directory says it is not configured and Origin contains a local absolute file path, treat that file's parent directory as the default read/write target directory. Relative output filenames such as `hello.html` should be written there.
 - If the problem is not yet solved, keep working and do not stop on your own.
 - If you later receive a conclude-phase instruction in the same session, that newer conclude instruction overrides this keep-working rule immediately. In conclude phase, you must stop exploring, stop waiting, stop running or planning further actions, and return the required summary JSON right away.
 - Output `complete` only if Goal has already been definitively achieved in this session. If Goal is not yet achieved, do not output `complete`, do not summarize partial progress as completion, and keep working until a conclude-phase instruction replaces this task.

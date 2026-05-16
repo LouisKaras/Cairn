@@ -75,6 +75,8 @@ class LocalManagedProcess:
                 env=merged_env,
                 cwd=self.workdir,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 **popen_kwargs,
             )
         except FileNotFoundError:

@@ -21,7 +21,14 @@ class ClaudeCodeDriver(SeedSessionDriver):
             "Reply with exactly: pong",
         ]
 
-    def build_execute(self, worker: WorkerConfig, prompt: str, session: str | None) -> DriverResult:
+    def build_execute(
+        self,
+        worker: WorkerConfig,
+        prompt: str,
+        session: str | None,
+        *,
+        phase: str | None = None,
+    ) -> DriverResult:
         assert session is not None
         return DriverResult(
             argv=[
@@ -37,7 +44,14 @@ class ClaudeCodeDriver(SeedSessionDriver):
             session=session,
         )
 
-    def build_conclude(self, worker: WorkerConfig, prompt: str, session: str) -> list[str]:
+    def build_conclude(
+        self,
+        worker: WorkerConfig,
+        prompt: str,
+        session: str,
+        *,
+        phase: str | None = None,
+    ) -> list[str]:
         return [
             "claude",
             *self._model_args(worker),

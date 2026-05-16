@@ -104,7 +104,7 @@ def run_bootstrap_task(
         )
 
         session = driver.prepare_session()
-        execute = driver.build_execute(worker, prompt, session)
+        execute = driver.build_execute(worker, prompt, session, phase="bootstrap")
         session = execute.session
         execute_started = time.perf_counter()
         first = run_worker_process(
@@ -300,7 +300,7 @@ def _try_conclude_fallback(
         load_prompt(config.runtime.prompt_group, "bootstrap_conclude.md"),
         _bootstrap_prompt_replacements(project),
     )
-    conclude_argv = driver.build_conclude(worker, prompt, session)
+    conclude_argv = driver.build_conclude(worker, prompt, session, phase="bootstrap_conclude")
     LOG.info("starting bootstrap conclude fallback project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
     conclude_started = time.perf_counter()
     result = run_worker_process(

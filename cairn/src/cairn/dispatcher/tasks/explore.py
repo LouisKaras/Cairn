@@ -112,7 +112,7 @@ def run_explore_task(
         )
 
         session = driver.prepare_session()
-        execute = driver.build_execute(worker, prompt, session)
+        execute = driver.build_execute(worker, prompt, session, phase="explore")
         session = execute.session
         execute_started = time.perf_counter()
         first = _run_process(
@@ -318,7 +318,7 @@ def _try_conclude_fallback(
             "working_directory": format_project_workdir(project_workdir),
         },
     )
-    conclude_argv = driver.build_conclude(worker, prompt, session)
+    conclude_argv = driver.build_conclude(worker, prompt, session, phase="explore_conclude")
     LOG.info("starting conclude fallback project=%s intent=%s worker=%s", project_id, intent.id, worker.name)
     conclude_started = time.perf_counter()
     result = _run_process(

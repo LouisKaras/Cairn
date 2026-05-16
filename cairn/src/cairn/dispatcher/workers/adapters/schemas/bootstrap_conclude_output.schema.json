@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cairn bootstrap conclude output",
+  "type": "object",
+  "required": ["accepted", "reason", "data"],
+  "properties": {
+    "accepted": { "type": "boolean", "const": true },
+    "reason": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["fact"],
+      "properties": {
+        "fact": {
+          "type": "object",
+          "required": ["description"],
+          "properties": {
+            "description": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
